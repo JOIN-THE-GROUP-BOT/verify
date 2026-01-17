@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--tg-theme-bg-color, #ffffff);
+            color: var(--tg-theme-text-color, #000000);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            height: 100vh; margin: 0; padding: 20px; box-sizing: border-box; text-align: center;
+        }
+        .container { width: 100%; max-width: 400px; }
+        h1 { font-size: 24px; margin-bottom: 10px; }
+        p { font-size: 16px; margin-bottom: 30px; opacity: 0.8; }
+        button {
+            background-color: var(--tg-theme-button-color, #2481cc);
+            color: var(--tg-theme-button-text-color, #ffffff);
+            border: none; border-radius: 12px; padding: 18px 24px;
+            font-size: 18px; font-weight: bold; cursor: pointer; width: 100%;
+            transition: transform 0.1s ease;
+        }
+        button:active { transform: scale(0.98); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 id="title">Верификация</h1>
+        <p id="desc">Нажмите кнопку ниже, чтобы подтвердить свой номер телефона и продолжить.</p>
+        <button onclick="requestPhone()">ПОДТВЕРДИТЬ НОМЕР</button>
+    </div>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.ready();
+        tg.expand();
+
+        // Адаптация языка
+        const userLang = tg.initDataUnsafe.user?.language_code || 'en';
+        if (userLang === 'ru') {
+            document.getElementById('title').innerText = 'Верификация';
+            document.getElementById('desc').innerText = 'Нажмите кнопку ниже, чтобы подтвердить свой номер телефона.';
+        }
+
+        function requestPhone() {
+            tg.requestContact((result) => {
+                if (result.status === 'sent') {
+                    // Отправляем номер телефона боту
+                    tg.sendData(result.response.contact.phone_number);
+                }
+            });
+        }
+    </script>
+</body>
+</html>
